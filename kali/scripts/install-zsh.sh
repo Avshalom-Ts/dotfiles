@@ -71,15 +71,10 @@ echo -e "${YELLOW}IMPORTANT:${NC}"
 echo -e "  • Logout/login (or reboot) to apply the default shell changes."
 echo
 
-echo -e "${BLUE}Before running GNU Stow:${NC}"
-echo -e "  Remove existing files first:"
-echo
-echo -e "    rm -f ~/.zshrc ~/.p10k.zsh"
-echo
-echo -e "  Then run:"
-echo
-echo -e "    cd ~/dotfiles"
-echo -e "    stow zsh"
+echo "  Back up any conflicting files before applying the package."
+echo "    cd ~/dotfiles"
+echo "    stow -nv -d kali -t ~ zsh"
+echo "    stow -d kali -t ~ zsh"
 echo
 
 echo -e "${GREEN}Done!${NC}"

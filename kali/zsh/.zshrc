@@ -1,3 +1,7 @@
+# Omarchy environment
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] &&
+  source /usr/share/omarchy/default/bash/env-bootstrap
+
 # Path to fzf plugin directory
 export PATH="$HOME/.fzf/bin:$PATH"
 # ALIASES
@@ -149,7 +153,9 @@ source ~/powerlevel10k/powerlevel10k.zsh-theme
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh# Omarchy tools
+command -v mise &>/dev/null && eval "$(mise activate zsh)"
+command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
 
 
 HISTSIZE=10000
@@ -174,3 +180,7 @@ export PATH="$PATH:/opt/nvim/bin"
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# Omarchy tools
+command -v mise &>/dev/null && eval "$(mise activate zsh)"
+command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"

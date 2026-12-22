@@ -1,0 +1,1 @@
+Add personal Omarchy overrides here as needed. For example, `hypr/.config/hypr/bindings.conf` maps to `~/.config/hypr/bindings.conf`. Preview with `stow -nv -d omarchy -t ~ hypr` from the repository root. Back up conflicting files before linking.
