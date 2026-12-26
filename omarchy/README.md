@@ -31,14 +31,12 @@ omarchy/
 ├── kitty/
 │   └── .config/kitty/kitty.conf
 ├── manifests/
-│   ├── packages.txt
 │   ├── plugins.txt
 │   ├── theme.txt
 │   └── themes.txt
 ├── scripts/
 │   ├── files.sh
 │   ├── install-zsh.sh
-│   ├── packages.sh
 │   ├── restore.sh
 │   ├── snapshot.sh
 │   └── status.sh
@@ -64,42 +62,9 @@ in the checkout.
 | `zsh` | `~/.zshrc` | Interactive shell, aliases and plugins |
 | `zsh` | `~/.p10k.zsh` | Powerlevel10k prompt |
 
-## Check links and track apps
+## Check Stow links
 
-Run `./scripts/status.sh` to see the five managed Stow paths, package changes
-since the local baseline and whether selected apps are installed. This checks
-the Omarchy paths in `scripts/files.sh`. It does not scan Kali or shared links.
-
-Pacman records explicitly installed packages, including apps installed via
-yay. Restore creates a baseline on first use. To start on an existing machine
-or accept the changes you've reviewed, run `./scripts/packages.sh baseline`.
-The list stays in `~/.local/state/omarchy/dotfiles/explicit.txt` on this PC.
-Run this command **before** installing apps if you have no baseline yet.
-
-For example, install GIMP normally and choose whether to include it on future
-machines.
-
-```bash
-sudo pacman -S --needed gimp
-./scripts/status.sh
-./scripts/packages.sh track gimp
-./scripts/snapshot.sh --dry-run
-./scripts/snapshot.sh
-./scripts/packages.sh baseline
-```
-
-- `track` accepts one or more installed package names. Snapshot publishes the
-  selected names in `manifests/packages.txt`, one per line. The baseline stays
-  local to avoid copying hardware drivers and the base OS between machines.
-- `./scripts/packages.sh untrack gimp` removes GIMP from future restores.
-  It leaves the installed app alone. Snapshot again to publish the change.
-- `./scripts/restore.sh` offers to install missing selections from configured
-  pacman repositories. Review the transaction before accepting. Missing AUR
-  or other unavailable packages are reported for manual review.
-- `pacman -Qqe` lists all explicit packages. The baseline comparison shows
-  changes in membership, so an install followed by removal may disappear.
-  For transaction history, see `/var/log/pacman.log`. Flatpak, pip and npm
-  have separate inventories.
+Run `./scripts/status.sh` to check the five Omarchy paths in `scripts/files.sh`.
 
 ## Restore Kitty, Omarchy Shell and Zsh
 
@@ -118,7 +83,7 @@ Run `./scripts/restore.sh` to apply the checkout. It does the following.
    Zsh, Git, fzf, Oh My Zsh, Powerlevel10k, autosuggestions and syntax
    highlighting. Package installation and changing the login shell may prompt
    for your password. Log out and back in if your login shell changed.
-2. Checks selected pacman packages and installs missing themes and plugins by Git origin URL. A different
+2. Installs missing themes and plugins by Git origin URL. A different
    repository occupying a theme's target directory stops the restore.
 3. Moves conflicting files into the printed backup directory under
    `~/.local/state/omarchy/dotfiles-backup.XXXXXXXX/`, preserving paths
@@ -164,7 +129,7 @@ git diff HEAD -- kitty shell zsh manifests scripts README.md
 ```
 
 Run `./scripts/snapshot.sh` to save and publish. It commits the five config
-files, four manifests, this README and the six scripts listed above.
+files, three manifests, this README and the five scripts listed above.
 Unrelated staged files stay staged. Git pushes the current branch to the
 same branch on `origin`, including any earlier unpushed commits. Configure
 Git author details and GitHub write access before the first push.

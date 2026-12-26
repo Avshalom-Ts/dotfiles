@@ -16,5 +16,3 @@ for file in "${files[@]}"; do
   fi
   printf '%-10s %-36s %s\n' "${file%%/*}" "~/$rel" "$state"
 done
-echo
-./scripts/packages.sh status

@@ -50,3 +50,35 @@ If upgrading an existing checkout, unstow linked packages from the old layout be
 ├── .gitignore
 └── README.md
 ```
+
+### To see all currently linked dotfiles, run:
+
+```sh
+find ~ -type l -lname '*dotfiles*' 2>/dev/null
+```
+
+
+### Show symlinks and their destinations
+
+```sh
+find ~ -type l -lname '*dotfiles*' -printf '%p → %l\n' 2>/dev/null
+```
+
+### Show only Omarchy packages
+
+```sh
+find ~ -type l -lname '*dotfiles/omarchy/*' -printf '%p → %l\n' 2>/dev/null
+```
+
+### Check what Stow would change
+
+```sh
+cd ~/dotfiles/omarchy
+stow -nvv -t ~ kitty shell zsh
+```
+
+### List all available package files
+```sh
+cd ~/dotfiles/omarchy
+find kitty shell zsh -type f
+```

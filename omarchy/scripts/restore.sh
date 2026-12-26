@@ -34,7 +34,6 @@ fi
 if command -v jq >/dev/null; then
   jq -e 'type=="object"' shell/.config/omarchy/shell.json >/dev/null
 fi
-./scripts/packages.sh restore "$@"
 installed() {
   local dir
   for dir in "$config/$1"/*/; do
@@ -107,5 +106,4 @@ if ! $preview; then
   done
   trap - EXIT
   omarchy theme set "$theme"
-  ./scripts/packages.sh init
 fi
