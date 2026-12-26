@@ -14,7 +14,7 @@ config="$HOME/.config/omarchy"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
-for kind in plugins themes; do
+for kind in themes; do
   [[ -d "$config/$kind" ]] || { echo "Missing $config/$kind" >&2; exit 1; }
   for dir in "$config/$kind"/*/; do
     [[ -d "$dir" ]] || continue
@@ -47,12 +47,14 @@ done
 
 if $preview; then
   ./scripts/packages.sh status
+  ./scripts/plugins.sh status
 else
   ./scripts/packages.sh review
+  ./scripts/plugins.sh review
 fi
 
-targets=("${configs[@]}" manifests/{plugins,themes,theme}.txt)
-publish=("${targets[@]}" bin/.local/bin/dotfiles manifests/packages.txt README.md scripts/{files,install-zsh,packages,restore,snapshot,status}.sh)
+targets=("${configs[@]}" manifests/{themes,theme}.txt)
+publish=("${targets[@]}" bin/.local/bin/dotfiles manifests/{packages,plugins,aur}.txt patches/plugins README.md scripts/{files,install-zsh,packages,plugins,review,restore,snapshot,status}.sh)
 for target in "${targets[@]}"; do
   src="$tmp/$target"
   [[ $target != manifests/* ]] || src="$tmp/${target##*/}"

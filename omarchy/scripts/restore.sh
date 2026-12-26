@@ -63,6 +63,7 @@ for kind in themes plugins; do
     if ! $preview; then "${command_args[@]}" </dev/null; fi
   done < "manifests/$kind.txt"
 done
+./scripts/plugins.sh apply "$@"
 
 backup=
 pending=()

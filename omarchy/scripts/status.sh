@@ -19,3 +19,4 @@ done
 
 echo
 ./scripts/packages.sh status
+./scripts/plugins.sh status

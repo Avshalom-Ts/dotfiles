@@ -52,12 +52,15 @@ omarchy/
 │   └── .config/kitty/kitty.conf
 ├── manifests/
 │   ├── packages.txt
+│   ├── aur.txt
 │   ├── plugins.txt
 │   ├── theme.txt
 │   └── themes.txt
 ├── scripts/
 │   ├── files.sh
 │   ├── install-zsh.sh
+│   ├── plugins.sh
+│   ├── review.sh
 │   ├── packages.sh
 │   ├── restore.sh
 │   ├── snapshot.sh
@@ -123,9 +126,50 @@ This file never enters Git. Run `./scripts/packages.sh init` to initialize
 a checkout manually before adding apps. It preserves an existing list.
 
 Restore offers to install missing selections via `sudo pacman -S --needed`.
-Packages outside configured repositories (including AUR-only apps) are
-reported for manual review. Restore never removes extra software.
-A local uninstall does not remove an app from the shared list.
+For selected packages unavailable in configured repositories, restore uses
+interactive `yay -S --aur --needed` only for names also in `manifests/aur.txt`.
+Review the build files when prompted. The initial allowlist contains only
+`hypr-rdp`. Other unavailable packages are reported for manual review.
+Removing software locally does not change the shared list.
+
+## Choose plugins and preserve fixes
+
+Snapshot runs a second fzf review for new Git plugin origins. Use
+`dotfiles plugins` for just that review or `dotfiles plugins --all` to
+revisit all installed origins, including permanent ones. Enter saves an origin
+in `manifests/plugins.txt`. Ctrl-L moves it to
+`~/.local/state/omarchy/dotfiles/plugins-local.txt`. Ctrl-D clears either
+choice and asks again next time. Ctrl-F finishes. Esc cancels the current
+review only. Earlier completed reviews stay saved. No choice uninstalls a
+plugin. Remove a missing plugin's line manually to stop restoring it.
+The selection controls installation. The shared shell layout may still
+reference local widgets. Built-in plugins are managed by that layout.
+
+Restore applies reviewed patches for selected plugins. After updating a
+plugin, run `dotfiles patches --dry-run` then `dotfiles patches`. Already
+applied patches are skipped. A conflict stops the run without resetting
+the checkout. Earlier patches may have applied. A preview can only check
+installed plugins. The Remote Desktop symlink fix is shared. Its LAN
+address exception stays in this machine's local state.
+
+To save a new patch, stage only portable hunks with `git add -p` inside the
+plugin checkout and inspect `git diff --cached`. From this Omarchy directory,
+substitute the plugin directory name below. Review before replacing a patch.
+
+```bash
+id=example.plugin
+repo="$HOME/.config/omarchy/plugins/$id"
+mkdir -p patches/plugins
+{
+  printf 'Origin: %s\n' "$(git -C "$repo" config --get remote.origin.url)"
+  git -C "$repo" diff --cached --default-prefix
+} > "patches/plugins/$id.patch"
+```
+
+Snapshot publishes reviewed files in `patches/plugins/`. Never put credentials
+or host-specific changes there. For a local patch use the same format under
+`~/.local/state/omarchy/dotfiles/patches/plugins/`. Keep its hunks independent
+of the shared patch. Plugin edits are never automatically exported.
 
 ## Restore Kitty, Omarchy Shell and Zsh
 
@@ -134,7 +178,7 @@ the trust prompt automatically. Preview the plan without installing packages,
 moving files or applying a theme.
 
 ```bash
-cat manifests/{theme,themes,plugins,packages}.txt
+cat manifests/{theme,themes,plugins,packages,aur}.txt
 ./scripts/restore.sh --dry-run
 ```
 
@@ -171,7 +215,7 @@ from shell JSON, which also affects the live file when linked.
 | --- | --- |
 | `theme.txt` | Active identifier from `~/.local/state/omarchy/current/theme.name` |
 | `themes.txt` | Git origins in `~/.config/omarchy/themes/` |
-| `plugins.txt` | Git origins in `~/.config/omarchy/plugins/` |
+| `plugins.txt` | Selected Git origins from `~/.config/omarchy/plugins/` |
 
 The lists contain one URL per line. Empty lists are valid. Local directories
 without Git are skipped. Keep custom source edits separately because the
@@ -185,12 +229,12 @@ Check the destination, Git identity and existing commits as well.
 ```bash
 git remote -v
 git status --short
-git diff HEAD -- bin kitty shell zsh manifests scripts README.md
+git diff HEAD -- bin kitty shell zsh manifests patches scripts README.md
 ./scripts/snapshot.sh --dry-run
 ```
 
 Run `./scripts/snapshot.sh` to save and publish. It commits the five config
-files, the CLI, four manifests, this README and the six scripts listed above.
+files, the CLI, manifests, plugin patches, this README and setup scripts.
 Unrelated staged files stay staged. Git pushes the current branch to the
 same branch on `origin`, including any earlier unpushed commits. Configure
 Git author details and GitHub write access before the first push.

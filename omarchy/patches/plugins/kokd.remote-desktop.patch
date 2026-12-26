@@ -1,0 +1,46 @@
+Origin: https://github.com/kostadinkadiev/omarchy-remote-desktop.git
+diff --git a/lib/remote_desktop.py b/lib/remote_desktop.py
+--- a/lib/remote_desktop.py
++++ b/lib/remote_desktop.py
+@@ -369,9 +370,18 @@ class App:
+         try:
+             if not (self.root / "manifest.json").is_file():
+                 return False
+-            conf = read_json(self.base / "omarchy/shell.json", private=False)
++            shell = self.base / "omarchy/shell.json"
++            # Allow a single dotfiles link only for Omarchy's public layout.
++            if shell.is_symlink():
++                if not safe_dir(shell.parent, private=False) or shell.lstat().st_uid != os.getuid():
++                    return False
++                target = Path(os.path.abspath(shell.parent / shell.readlink()))
++                if target != shell.resolve(strict=True):
++                    return False
++                shell = target
++            conf = read_json(shell, private=False)
+             return entry_enabled(conf)
+-        except (Problem, TypeError, AttributeError):
++        except (Problem, TypeError, AttributeError, OSError, RuntimeError):
+             return False
+ 
+     def prepare_runtime(self):
+diff --git a/tests/test_helper.py b/tests/test_helper.py
+--- a/tests/test_helper.py
++++ b/tests/test_helper.py
+@@ -36,6 +36,17 @@ class HelperTests(unittest.TestCase):
+         self.app = rd.App(self.base / "config", self.runtime, root=self.root)
+         self.app.prepare_runtime()
+ 
++    def test_shell_dotfiles_link(self):
++        shell = self.app.base / "omarchy/shell.json"
++        shell.parent.mkdir(parents=True)
++        target = self.base / "layout.json"
++        shell.symlink_to("../../layout.json")
++        self.assertFalse(self.app.plugin_enabled())
++        target.write_text(json.dumps({"plugins": [rd.PLUGIN]}))
++        self.assertTrue(self.app.plugin_enabled())
++        target.chmod(0o666)
++        self.assertFalse(self.app.plugin_enabled())
++
+     def configured(self):
+         rd.save_json(self.app.config, {**GOOD, "enabled": True})
+         rd.write_file(self.app.data / "password", PASSWORD)
