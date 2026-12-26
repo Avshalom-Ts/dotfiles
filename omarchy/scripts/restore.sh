@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Restore trusted manifests and all three Omarchy Stow packages.
+# Restore trusted manifests and all four Omarchy Stow packages.
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")/.."
 source scripts/files.sh
@@ -34,6 +34,7 @@ fi
 if command -v jq >/dev/null; then
   jq -e 'type=="object"' shell/.config/omarchy/shell.json >/dev/null
 fi
+./scripts/packages.sh restore "$@"
 installed() {
   local dir
   for dir in "$config/$1"/*/; do
@@ -97,13 +98,14 @@ for file in "${files[@]}"; do
     fi
   fi
 done
-echo "Stow kitty, shell and zsh and apply $theme"
+echo "Stow bin, kitty, shell and zsh and apply $theme"
 if ! $preview; then
-  stow --no-folding -d "$PWD" -t "$HOME" kitty shell zsh
+  stow --no-folding -d "$PWD" -t "$HOME" bin kitty shell zsh
   for file in "${files[@]}"; do
     path="$HOME/${file#*/}"
     [[ -L $path && $path -ef $file ]] || { echo "Link failed: $path" >&2; exit 1; }
   done
   trap - EXIT
   omarchy theme set "$theme"
+  ./scripts/packages.sh init
 fi

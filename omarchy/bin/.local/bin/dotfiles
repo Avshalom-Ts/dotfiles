@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(dirname "$(realpath "$0")")/../../..
+cd "$root"
+
+usage() {
+  cat <<'HELP'
+Usage: dotfiles COMMAND [OPTION]
+
+  status                  Check Stow links and package selections
+  snapshot [--dry-run]    Review apps, save configs, commit and push
+  restore [--dry-run]     Install dependencies and link saved configs
+  packages [--all]        Review new apps or include local-only apps
+  help                    Show this message
+
+Use --dry-run to preview snapshot or restore without changing anything.
+HELP
+}
+
+case "$#:${1:-}:${2:-}" in
+  0::|1:help:|1:--help:|1:-h:) usage ;;
+  1:status:) exec ./scripts/status.sh ;;
+  1:snapshot:|1:restore:|2:snapshot:--dry-run|2:restore:--dry-run)
+    action=$1
+    shift
+    exec "./scripts/$action.sh" "$@" ;;
+  1:packages:) exec ./scripts/packages.sh review ;;
+  2:packages:--all) exec ./scripts/packages.sh review-all ;;
+  *) usage >&2; exit 2 ;;
+esac

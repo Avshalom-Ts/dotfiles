@@ -12,14 +12,32 @@ cd ~/dotfiles/omarchy
 ./scripts/restore.sh
 ```
 
-To save this machine's settings to GitHub, run the following from the checkout.
+## Use the dotfiles command
+
+Restore links `~/.local/bin/dotfiles` to the checkout. Open a new Zsh session
+for Tab completion. Run these commands from any directory.
+
+| Command | Action |
+| --- | --- |
+| `dotfiles status` | Check all six links and package selections |
+| `dotfiles packages` | Review new apps without publishing |
+| `dotfiles packages --all` | Include previously local apps in the review |
+| `dotfiles snapshot --dry-run` | Preview capture and Git changes |
+| `dotfiles snapshot` | Review, save, commit and push |
+| `dotfiles restore --dry-run` | Preview restoration |
+| `dotfiles restore` | Apply the current checkout |
+| `dotfiles help` | Show usage |
+
+To add the CLI alone, run `stow --no-folding -d ~/dotfiles/omarchy -t "$HOME" bin`.
+Keep the checkout in place because the command runs its scripts directly.
+
+
 **Snapshot overwrites saved settings, commits and pushes.** On a new machine
 restore first so you don't publish the factory defaults.
 
 ```bash
-cd ~/dotfiles/omarchy
-./scripts/snapshot.sh --dry-run
-./scripts/snapshot.sh
+dotfiles snapshot --dry-run
+dotfiles snapshot
 ```
 
 All examples below assume you are in `~/dotfiles/omarchy`.
@@ -28,15 +46,19 @@ All examples below assume you are in `~/dotfiles/omarchy`.
 
 ```text
 omarchy/
+├── bin/
+│   └── .local/bin/dotfiles
 ├── kitty/
 │   └── .config/kitty/kitty.conf
 ├── manifests/
+│   ├── packages.txt
 │   ├── plugins.txt
 │   ├── theme.txt
 │   └── themes.txt
 ├── scripts/
 │   ├── files.sh
 │   ├── install-zsh.sh
+│   ├── packages.sh
 │   ├── restore.sh
 │   ├── snapshot.sh
 │   └── status.sh
@@ -51,11 +73,12 @@ omarchy/
 ```
 
 GNU Stow links each package's contents into your home directory. Only
-`kitty`, `shell` and `zsh` are Stow packages. Keep `scripts/` and `manifests/`
+`bin`, `kitty`, `shell` and `zsh` are Stow packages. Keep `scripts/` and `manifests/`
 in the checkout.
 
 | Package | Live path | What it controls |
 | --- | --- | --- |
+| `bin` | `~/.local/bin/dotfiles` | Command launcher |
 | `shell` | `~/.config/omarchy/shell.json` | Bar layout, widgets, dock, idle timers and plugin settings |
 | `shell` | `~/.config/omarchy/shell.toml` | Shell font size |
 | `kitty` | `~/.config/kitty/kitty.conf` | Kitty terminal preferences |
@@ -64,7 +87,45 @@ in the checkout.
 
 ## Check Stow links
 
-Run `./scripts/status.sh` to check the five Omarchy paths in `scripts/files.sh`.
+Run `./scripts/status.sh` to check the six Omarchy paths in `scripts/files.sh`.
+
+## Choose apps for future installations
+
+Install software normally. Snapshot checks explicitly installed pacman packages
+(including packages installed via yay) and opens fzf when there are new names.
+Dependencies, Flatpaks and language package managers have separate inventories.
+
+Type to filter and use the arrow keys to move. Tab marks multiple packages.
+Each decision applies to the marked rows or the highlighted row if none are marked.
+
+| Key | Decision |
+| --- | --- |
+| Enter | Always install. Save these names in `manifests/packages.txt` for future restores. |
+| Ctrl-L | Local only. Remember these names on this PC and stop asking. |
+| Ctrl-D | Decide later. Ask again on the next snapshot. |
+| Ctrl-F | Finish and keep all remaining choices unchanged. |
+| Esc | Cancel this review and stop snapshot before committing or pushing. |
+
+For example, choose GIMP with Enter, then mark Meld and Sublime Text with
+Tab and press Ctrl-L. Only GIMP goes into Git. Decisions save when the list
+is exhausted or you press Ctrl-F. Snapshot then continues to commit and push.
+
+- `./scripts/status.sh` and `./scripts/snapshot.sh --dry-run` show pending names without prompting.
+- `./scripts/packages.sh review` makes decisions without committing or pushing.
+- `./scripts/packages.sh review-all` also offers existing and local-only apps.
+  Search for one, press Enter and use Ctrl-F to finish.
+- To stop restoring an app, remove its line from `manifests/packages.txt`.
+  If asked again during snapshot, choose Local only. Nothing is uninstalled.
+
+Initial setup and the first successful restore on each PC record existing
+explicit packages in `~/.local/state/omarchy/dotfiles/packages-local.txt`.
+This file never enters Git. Run `./scripts/packages.sh init` to initialize
+a checkout manually before adding apps. It preserves an existing list.
+
+Restore offers to install missing selections via `sudo pacman -S --needed`.
+Packages outside configured repositories (including AUR-only apps) are
+reported for manual review. Restore never removes extra software.
+A local uninstall does not remove an app from the shared list.
 
 ## Restore Kitty, Omarchy Shell and Zsh
 
@@ -73,7 +134,7 @@ the trust prompt automatically. Preview the plan without installing packages,
 moving files or applying a theme.
 
 ```bash
-cat manifests/{theme,themes,plugins}.txt
+cat manifests/{theme,themes,plugins,packages}.txt
 ./scripts/restore.sh --dry-run
 ```
 
@@ -88,13 +149,13 @@ Run `./scripts/restore.sh` to apply the checkout. It does the following.
 3. Moves conflicting files into the printed backup directory under
    `~/.local/state/omarchy/dotfiles-backup.XXXXXXXX/`, preserving paths
    relative to home. Correct links are left in place.
-4. Runs GNU Stow for `kitty shell zsh`, verifies the five links listed in
+4. Runs GNU Stow for `bin kitty shell zsh`, verifies the six links listed in
    `scripts/files.sh` and applies the selected Omarchy theme.
 
 The preview skips downloads and Stow itself. Check the results after restore.
 
 ```bash
-ls -l ~/.zshrc ~/.p10k.zsh ~/.config/kitty/kitty.conf ~/.config/omarchy/shell.{json,toml}
+ls -l ~/.local/bin/dotfiles ~/.zshrc ~/.p10k.zsh ~/.config/kitty/kitty.conf ~/.config/omarchy/shell.{json,toml}
 omarchy theme current
 omarchy plugin list
 ```
@@ -124,12 +185,12 @@ Check the destination, Git identity and existing commits as well.
 ```bash
 git remote -v
 git status --short
-git diff HEAD -- kitty shell zsh manifests scripts README.md
+git diff HEAD -- bin kitty shell zsh manifests scripts README.md
 ./scripts/snapshot.sh --dry-run
 ```
 
 Run `./scripts/snapshot.sh` to save and publish. It commits the five config
-files, three manifests, this README and the five scripts listed above.
+files, the CLI, four manifests, this README and the six scripts listed above.
 Unrelated staged files stay staged. Git pushes the current branch to the
 same branch on `origin`, including any earlier unpushed commits. Configure
 Git author details and GitHub write access before the first push.
@@ -162,5 +223,5 @@ if [[ ( -f "$backup/$rel" || -L "$backup/$rel" ) && -L $live && $live -ef $file 
 fi
 ```
 
-To unlink all three packages, use `stow -D --no-folding -t "$HOME" kitty shell zsh`.
+To unlink all four packages, use `stow -D --no-folding -t "$HOME" bin kitty shell zsh`.
 This removes links without restoring originals. Check your backups first.

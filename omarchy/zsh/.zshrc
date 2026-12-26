@@ -184,3 +184,16 @@ export NVM_DIR="$HOME/.nvm"
 # Omarchy tools
 command -v mise &>/dev/null && eval "$(mise activate zsh)"
 command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
+
+# Complete the personal dotfiles command after Oh My Zsh initializes compinit.
+_dotfiles_cli() {
+  case $CURRENT in
+    2) compadd -- status snapshot restore packages help ;;
+    3)
+      case $words[2] in
+        snapshot|restore) compadd -- --dry-run ;;
+        packages) compadd -- --all ;;
+      esac ;;
+  esac
+}
+compdef _dotfiles_cli dotfiles

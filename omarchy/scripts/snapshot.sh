@@ -33,7 +33,7 @@ done
 theme=$(cat "$HOME/.local/state/omarchy/current/theme.name")
 [[ $theme =~ ^[a-z0-9_][a-z0-9._+-]*$ ]]
 printf '%s\n' "$theme" > "$tmp/theme.txt"
-for file in "${files[@]}"; do
+for file in "${configs[@]}"; do
   live="$HOME/${file#*/}"
   [[ -f $live && ! -L $file ]] || { echo "Check $live and $file" >&2; exit 1; }
   mkdir -p "$tmp/$(dirname "$file")"
@@ -45,8 +45,14 @@ for file in "${files[@]}"; do
   fi
 done
 
-targets=("${files[@]}" manifests/{plugins,themes,theme}.txt)
-publish=("${targets[@]}" README.md scripts/{files,install-zsh,restore,snapshot,status}.sh)
+if $preview; then
+  ./scripts/packages.sh status
+else
+  ./scripts/packages.sh review
+fi
+
+targets=("${configs[@]}" manifests/{plugins,themes,theme}.txt)
+publish=("${targets[@]}" bin/.local/bin/dotfiles manifests/packages.txt README.md scripts/{files,install-zsh,packages,restore,snapshot,status}.sh)
 for target in "${targets[@]}"; do
   src="$tmp/$target"
   [[ $target != manifests/* ]] || src="$tmp/${target##*/}"
