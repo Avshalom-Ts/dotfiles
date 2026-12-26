@@ -46,7 +46,7 @@ for file in "${files[@]}"; do
 done
 
 targets=("${files[@]}" manifests/{plugins,themes,theme}.txt)
-publish=("${targets[@]}" README.md scripts/{files,install-zsh,restore,snapshot}.sh)
+publish=("${targets[@]}" manifests/packages.txt README.md scripts/{files,install-zsh,packages,restore,snapshot,status}.sh)
 for target in "${targets[@]}"; do
   src="$tmp/$target"
   [[ $target != manifests/* ]] || src="$tmp/${target##*/}"
