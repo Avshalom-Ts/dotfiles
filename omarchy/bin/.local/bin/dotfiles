@@ -7,7 +7,7 @@ usage() {
   cat <<'HELP'
 Usage: dotfiles COMMAND [OPTION]
 
-  status                  Check Stow links and package and plugin selections
+  status                  Show Git changes, Stow links, packages and plugins
   snapshot [--dry-run]    Review apps and plugins, save configs, commit and push
   restore [--dry-run]     Install dependencies and link saved configs
   packages [--all]        Review new apps or include local-only apps

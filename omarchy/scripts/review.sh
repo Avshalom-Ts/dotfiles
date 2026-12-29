@@ -11,14 +11,14 @@ fi
 touch "$tmp/local"
 if [[ -f $local_list ]]; then sort -u "$local_list" > "$tmp/local"; fi
 comm -23 "$tmp/candidates" "$tmp/local" > "$tmp/pending"
-echo "$label"
+printf '%s%s%s\n' "${DOTFILES_HEADING:-}" "$label" "${DOTFILES_RESET:-}"
 case $mode in
   status)
-    echo "Always install ($(wc -l < "$tmp/always"))"
+    printf '%s%s%s\n' "${DOTFILES_SUBHEAD:-}" "Always install ($(wc -l < "$tmp/always"))" "${DOTFILES_RESET:-}"
     while read -r pkg; do
       if grep -Fxq -- "$pkg" "$tmp/current" || { [[ $label == Packages ]] && pacman -Qq "$pkg" >/dev/null 2>&1; }; then echo "  $pkg"; else echo "  $pkg (missing)"; fi
     done < "$tmp/always"
-    echo "Pending review ($(wc -l < "$tmp/pending"))"
+    printf '%s%s%s\n' "${DOTFILES_SUBHEAD:-}" "Pending review ($(wc -l < "$tmp/pending"))" "${DOTFILES_RESET:-}"
     sed 's/^/  /' "$tmp/pending"
     exit 0 ;;
   review-all) cp "$tmp/$review_inventory" "$tmp/pending" ;;

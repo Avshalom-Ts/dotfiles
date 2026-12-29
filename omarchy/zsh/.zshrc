@@ -4,11 +4,7 @@
 
 # Path to fzf plugin directory
 export PATH="$HOME/.fzf/bin:$PATH"
-# ALIASES
-alias ls='eza --icons'
-alias ll='eza -lah --icons'
-alias tree='eza --tree --icons'
-alias cat='batcat'
+
 
 autoload -Uz compinit
 compinit
@@ -119,6 +115,18 @@ fzf
 )
 
 source $ZSH/oh-my-zsh.sh
+
+# ALIASES
+# alias ls='eza --icons'
+alias ll='eza -lah --icons'
+# alias tree='eza --tree --icons'
+alias cat='bat'
+
+# From Omarchy bashrc file
+alias ls='eza -lh --group-directories-first --icons'
+alias lsa='eza -lah --icons'
+alias lt='eza --tree --level=2 --long --icons --git'
+alias lta='lt -a'
 
 # User configuration
 
