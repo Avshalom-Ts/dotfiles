@@ -7,12 +7,23 @@ usage() {
   cat <<'HELP'
 Usage: dotfiles COMMAND [OPTION]
 
-  status                  Show Git changes, Stow links, packages and plugins
-  snapshot [--dry-run]    Review apps and plugins, save configs, commit and push
+  status                  Show Git changes, Stow links, packages, plugins and themes
+  snapshot [--dry-run]    Review apps, plugins and themes, save configs, commit and push
   restore [--dry-run]     Install dependencies and link saved configs
   packages [--all]        Review new apps or include local-only apps
+  themes [--all]          Choose themes for restore or revisit all installed themes
   plugins [--all]         Review new plugins or revisit all installed plugins
   patches [--dry-run]     Reapply saved plugin patches after updates
+  pins                    List installed and approved revisions
+  check-updates           Compare revisions with remote HEADs
+  review KIND URL         Show upstream changes since approval
+  audit URL               Ask Codex to review a repository, then confirm the pin
+  approve [KIND]          Pick installed themes or plugins, or both if omitted
+                          Ctrl-Y: manual approval   Enter: Codex review
+  audit --updates         Review upstream changes to approved installations
+  update audits           Install only approved revisions via Omarchy
+                          Add --no-plugins or --no-themes to list/batch commands
+  approve KIND URL SHA    Pin a reviewed themes or plugins commit
   help                    Show this message
 
 Use --dry-run to preview snapshot or restore without changing anything.
@@ -21,11 +32,20 @@ HELP
 
 case "$#:${1:-}:${2:-}" in
   0::|1:help:|1:--help:|1:-h:) usage ;;
+  1:pins:) exec python3 scripts/pins.py list ;;
+  1:check-updates:) exec python3 scripts/pins.py check ;;
+  *:update:audits) shift 2; exec python3 -B scripts/audits.py update "$@" ;;
+  4:approve:*|3:review:*) exec python3 scripts/pins.py "$@" ;;
+  2:approve:plugins) exec python3 -B scripts/audits.py approve --no-themes ;;
+  2:approve:themes) exec python3 -B scripts/audits.py approve --no-plugins ;;
+  *:audit:*|*:approve:*) exec python3 -B scripts/audits.py "$@" ;;
   1:status:) exec ./scripts/status.sh ;;
   1:snapshot:|1:restore:|2:snapshot:--dry-run|2:restore:--dry-run)
     action=$1
     shift
     exec "./scripts/$action.sh" "$@" ;;
+  1:themes:) exec ./scripts/themes.sh review ;;
+  2:themes:--all) exec ./scripts/themes.sh review-all ;;
   1:plugins:) exec ./scripts/plugins.sh review ;;
   2:plugins:--all) exec ./scripts/plugins.sh review-all ;;
   1:patches:|2:patches:--dry-run) shift; exec ./scripts/plugins.sh apply "$@" ;;

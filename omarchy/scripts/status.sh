@@ -34,3 +34,4 @@ done
 echo
 ./scripts/packages.sh status
 ./scripts/plugins.sh status
+./scripts/themes.sh status

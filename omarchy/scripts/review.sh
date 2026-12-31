@@ -12,6 +12,11 @@ touch "$tmp/local"
 if [[ -f $local_list ]]; then sort -u "$local_list" > "$tmp/local"; fi
 comm -23 "$tmp/candidates" "$tmp/local" > "$tmp/pending"
 printf '%s%s%s\n' "${DOTFILES_HEADING:-}" "$label" "${DOTFILES_RESET:-}"
+if [[ -s $tmp/revisit ]]; then
+  sort -u -o "$tmp/pending" "$tmp/pending" "$tmp/revisit"
+  sort -u -o "$tmp/all" "$tmp/$review_inventory" "$tmp/revisit"
+  review_inventory=all
+fi
 case $mode in
   status)
     printf '%s%s%s\n' "${DOTFILES_SUBHEAD:-}" "Always install ($(wc -l < "$tmp/always"))" "${DOTFILES_RESET:-}"

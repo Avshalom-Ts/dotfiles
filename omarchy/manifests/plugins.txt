@@ -1,1 +1,3 @@
 https://github.com/kostadinkadiev/omarchy-remote-desktop.git
+https://github.com/ofa14-prog/omarchy-theme-studio.git
+https://github.com/tahayvr/omarchy-theme-marketplace-plugin.git

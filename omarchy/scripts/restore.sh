@@ -19,6 +19,7 @@ for file in "${files[@]}"; do
     exit 1
   fi
 done
+python3 scripts/pins.py preview
 echo "Check Kitty, jq, Stow and Zsh setup"
 if ! $preview; then
   missing=()
@@ -35,35 +36,7 @@ if command -v jq >/dev/null; then
   jq -e 'type=="object"' shell/.config/omarchy/shell.json >/dev/null
 fi
 ./scripts/packages.sh restore "$@"
-installed() {
-  local dir
-  for dir in "$config/$1"/*/; do
-    [[ -e "$dir.git" ]] || continue
-    [[ $(git -C "$dir" config --get remote.origin.url) == "$2" ]] && return 0
-  done
-  return 1
-}
-for kind in themes plugins; do
-  while IFS= read -r url || [[ -n $url ]]; do
-    [[ -n $url && $url != '#'* ]] || continue
-    installed "$kind" "$url" && continue
-    omarchy-git-url-check "$url"
-    if [[ $kind == themes ]]; then
-      name=$(basename -- "${url##*:}" .git | sed -E 's/^omarchy-//;s/-theme$//' | tr '[:upper:]' '[:lower:]')
-      path="$config/themes/$name"
-      if [[ -e $path || -L $path ]]; then
-        echo "Refusing to overwrite $path" >&2
-        exit 1
-      fi
-      command_args=(omarchy theme install "$url")
-    else
-      command_args=(omarchy plugin add "$url" --yes)
-    fi
-    echo "Install $kind from $url"
-    if ! $preview; then "${command_args[@]}" </dev/null; fi
-  done < "manifests/$kind.txt"
-done
-./scripts/plugins.sh apply "$@"
+if ! $preview; then python3 scripts/pins.py restore; fi
 
 backup=
 pending=()

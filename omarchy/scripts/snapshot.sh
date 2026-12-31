@@ -14,25 +14,6 @@ config="$HOME/.config/omarchy"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 
-for kind in themes; do
-  [[ -d "$config/$kind" ]] || { echo "Missing $config/$kind" >&2; exit 1; }
-  for dir in "$config/$kind"/*/; do
-    [[ -d "$dir" ]] || continue
-    if [[ ! -e "$dir.git" ]]; then
-      echo "Skipping local $dir (no Git repository)" >&2
-      continue
-    fi
-    url=$(git -C "$dir" config --get remote.origin.url)
-    if [[ ! $url =~ ^(https://[^/@]+/|git@[^:]+:|ssh://git@[^/]+/)[^[:space:]?#@]+$ ]]; then
-      echo "Check origin for $dir before saving it" >&2
-      exit 1
-    fi
-    printf '%s\n' "$url"
-  done | LC_ALL=C sort -u > "$tmp/$kind.txt"
-done
-theme=$(cat "$HOME/.local/state/omarchy/current/theme.name")
-[[ $theme =~ ^[a-z0-9_][a-z0-9._+-]*$ ]]
-printf '%s\n' "$theme" > "$tmp/theme.txt"
 for file in "${configs[@]}"; do
   live="$HOME/${file#*/}"
   [[ -f $live && ! -L $file ]] || { echo "Check $live and $file" >&2; exit 1; }
@@ -48,13 +29,40 @@ done
 if $preview; then
   ./scripts/packages.sh status
   ./scripts/plugins.sh status
+  ./scripts/themes.sh status
 else
   ./scripts/packages.sh review
   ./scripts/plugins.sh review
+  ./scripts/themes.sh review
+  python3 scripts/pins.py manifest
 fi
 
-targets=("${configs[@]}" manifests/{themes,theme}.txt)
-publish=("${targets[@]}" bin/.local/bin/dotfiles manifests/{packages,plugins,aur}.txt patches/plugins README.md scripts/{files,install-zsh,packages,plugins,review,restore,snapshot,status}.sh)
+# The active desktop can use a different theme from the restore default.
+portable_theme() {
+  local name=$1 dir="$config/themes/$1" url
+  [[ $name =~ ^[a-z0-9_][a-z0-9._+-]*$ ]] || return 1
+  if [[ -e $dir || -L $dir ]]; then
+    [[ -e $dir/.git ]] || return 1
+    url=$(git -C "$dir" config --get remote.origin.url) || return 1
+    grep -Fxq -- "$url" manifests/themes.txt
+  else
+    [[ -d /usr/share/omarchy/themes/$name ]]
+  fi
+}
+theme=$(cat "$HOME/.local/state/omarchy/current/theme.name")
+if ! portable_theme "$theme"; then
+  saved=$(cat manifests/theme.txt)
+  if ! portable_theme "$saved"; then
+    saved=ethereal
+    portable_theme "$saved" || { echo "Choose a built-in or shared theme first." >&2; exit 1; }
+  fi
+  echo "Leaving $theme local. Restore will use $saved."
+  theme=$saved
+fi
+printf '%s\n' "$theme" > "$tmp/theme.txt"
+
+targets=("${configs[@]}" manifests/theme.txt)
+publish=(scripts/audits.py scripts/pins.py manifests/{themes,plugins}.lock "${targets[@]}" bin/.local/bin/dotfiles manifests/{packages,plugins,themes,aur}.txt patches/plugins README.md dotfile-cli-usage.md scripts/{files,install-zsh,packages,plugins,review,restore,snapshot,status,themes}.sh)
 for target in "${targets[@]}"; do
   src="$tmp/$target"
   [[ $target != manifests/* ]] || src="$tmp/${target##*/}"

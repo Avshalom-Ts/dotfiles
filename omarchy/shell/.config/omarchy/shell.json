@@ -45,6 +45,9 @@
           "id": "omarchy.tray"
         },
         {
+          "id": "tahayvr.theme-marketplace"
+        },
+        {
           "id": "kokd.remote-desktop"
         },
         {
@@ -94,6 +97,10 @@
     "lock": 300,
     "screensaver": 150
   },
-  "plugins": [],
+  "plugins": [
+    {
+      "id": "io.github.ofa14-prog.theme-studio"
+    }
+  ],
   "version": 1
 }
