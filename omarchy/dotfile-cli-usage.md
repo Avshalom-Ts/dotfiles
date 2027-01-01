@@ -20,6 +20,7 @@ Brackets mark optional arguments. Replace `KIND` with `themes` or `plugins`,
 | `dotfiles packages [--all]` | [Choose apps](#choose-apps-for-future-installations) for restore. |
 | `dotfiles themes [--all]` | [Choose theme origins](#choose-themes-for-restore) for restore. |
 | `dotfiles plugins [--all]` | [Choose plugin origins](#choose-plugins-and-preserve-fixes) for restore. |
+| `dotfiles install plugin URL [--dry-run]` | Verify and install the exact approved plugin commit through Omarchy. |
 | `dotfiles patches [--dry-run]` | Check or apply saved fixes to selected installed plugins. |
 | `dotfiles pins` | Compare installed and approved commits locally. |
 | `dotfiles check-updates` | Query upstream HEADs without installing or running Codex. |
@@ -63,6 +64,22 @@ your approval. It does not install the checkout or select it for restore.
 url=https://github.com/omacom/omarchy-osaka-jade-theme
 dotfiles audit "$url"
 ```
+
+**Install an approved plugin.** Use the exact origin in `manifests/plugins.lock`.
+The preview downloads the pinned revision and runs `omarchy plugin add` in
+a temporary home. The full command verifies the checkout before moving
+it into place and rescanning plugins. Neither command requests activation,
+applies patches or changes your restore selections.
+
+```bash
+url=https://github.com/bjarneo/omarchy-workspace-layout.git
+dotfiles install plugin "$url" --dry-run
+dotfiles install plugin "$url"
+```
+
+Use `omarchy plugin enable ID` when ready to run the plugin and
+`dotfiles plugins` to select it for restore. For installed plugins use
+`dotfiles update audits --no-themes`.
 
 **Update themes only.** Check available commits, approve the changes you
 want, then install the approved revisions. Use `--no-themes` for plugins
@@ -148,8 +165,13 @@ Earlier approvals survive cancellation of a later review. The first audit
 covers the tracked text diff from an empty tree. Later audits compare to the
 approved commit. Codex runs without checkout, with read-only sandboxing and
 shell and app tools disabled. Treat the report as advice. Review binaries,
-submodules, external downloads and patches separately. Diffs over 400 KB
-require manual review. Use `dotfiles review themes URL` for a raw diff and
+submodules, external downloads and patches separately. Large diffs are reviewed in parts of up to
+300,000 bytes at the same commit. Each part uses one Codex request and
+multi-part reviews use an extra request to combine findings. Above eight
+parts the CLI asks before using that quota. A failed request stops the
+review before approval. You can still review the raw diff yourself.
+
+Use `dotfiles review themes URL` for a raw diff and
 `dotfiles approve themes URL FULL_COMMIT` to pin manually. Substitute
 `plugins` as needed. Manual approval writes the supplied hash without checking whether it
 exists upstream. Copy the candidate hash from the reviewed diff.

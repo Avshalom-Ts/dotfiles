@@ -13,6 +13,7 @@ Usage: dotfiles COMMAND [OPTION]
   packages [--all]        Review new apps or include local-only apps
   themes [--all]          Choose themes for restore or revisit all installed themes
   plugins [--all]         Review new plugins or revisit all installed plugins
+  install plugin URL [--dry-run]  Install only the approved commit, without enabling
   patches [--dry-run]     Reapply saved plugin patches after updates
   pins                    List installed and approved revisions
   check-updates           Compare revisions with remote HEADs
@@ -32,6 +33,7 @@ HELP
 
 case "$#:${1:-}:${2:-}" in
   0::|1:help:|1:--help:|1:-h:) usage ;;
+  *:install:plugin) shift 2; exec python3 -B scripts/install-plugin.py "$@" ;;
   1:pins:) exec python3 scripts/pins.py list ;;
   1:check-updates:) exec python3 scripts/pins.py check ;;
   *:update:audits) shift 2; exec python3 -B scripts/audits.py update "$@" ;;

@@ -112,7 +112,33 @@ def verify(path, expected):
     compare(expected, path)
 
 
+def print_pins(rows):
+    terminal = sys.stdout.isatty()
+    color = terminal and not os.getenv('NO_COLOR')
+
+    def paint(value, code):
+        return f'\033[{code}m{value}\033[0m' if color else value
+
+    header = ('Kind', 'Name' if terminal else 'Repository', 'Installed', 'Approved')
+    table = []
+    for kind, url, current, sha in rows:
+        if terminal:
+            url = url.rstrip('/').split('/')[-1].removesuffix('.git')
+            current = current[:12]
+            sha = sha[:12] if sha else None
+        table.append((kind, url, current, sha or 'NONE'))
+
+    widths = [max(map(len, column)) for column in zip(header, *table)]
+    print('  '.join(title.ljust(w) for title, w in zip(header, widths)).rstrip())
+    print('  '.join('-' * w for w in widths))
+    for kind, name, current, approved in table:
+        print(kind.ljust(widths[0]), paint(name.ljust(widths[1]), 33),
+              current.ljust(widths[2]), paint(approved, 31 if approved == 'NONE' else 32),
+              sep='  ')
+
+
 def process(mode):
+    rows = []
     tasks = []
     missing = []
     for kind in KINDS:
@@ -124,12 +150,14 @@ def process(mode):
             path = installed.get(url)
             current = git(path, 'rev-parse', 'HEAD') if path else 'absent'
             sha = pins.get(url)
+            if mode == 'list':
+                rows.append((kind, url, current, sha))
+                continue
             print(f'{kind} {url}\n  installed {current}  approved {sha or "NONE"}', flush=True)
             if mode == 'check':
                 validate(url, '0'*40)
                 latest = git(ROOT, 'ls-remote', '--exit-code', '--', url, 'HEAD').split()[0]
                 print('  upstream', latest, 'review needed' if latest != sha else 'approved')
-            if mode in ('list', 'check'):
                 continue
             if not sha:
                 missing.append(url)
@@ -137,6 +165,8 @@ def process(mode):
             require(not path or current == sha, f'Commit mismatch: {url}. Review before restore.')
             tasks.append((kind, url, sha, path))
     require(not missing, 'Missing approval for ' + ', '.join(missing) + '. Run dotfiles pins.')
+    if mode == 'list':
+        print_pins(rows)
     if mode in ('list', 'check', 'manifest'):
         return
     target = Path('manifests/theme.txt').read_text().strip()

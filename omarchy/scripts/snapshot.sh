@@ -62,7 +62,7 @@ fi
 printf '%s\n' "$theme" > "$tmp/theme.txt"
 
 targets=("${configs[@]}" manifests/theme.txt)
-publish=(scripts/audits.py scripts/pins.py manifests/{themes,plugins}.lock "${targets[@]}" bin/.local/bin/dotfiles manifests/{packages,plugins,themes,aur}.txt patches/plugins README.md dotfile-cli-usage.md scripts/{files,install-zsh,packages,plugins,review,restore,snapshot,status,themes}.sh)
+publish=(scripts/install-plugin.py scripts/audits.py scripts/pins.py manifests/{themes,plugins}.lock "${targets[@]}" bin/.local/bin/dotfiles manifests/{packages,plugins,themes,aur}.txt patches/plugins README.md dotfile-cli-usage.md scripts/{files,install-zsh,packages,plugins,review,restore,snapshot,status,themes}.sh)
 for target in "${targets[@]}"; do
   src="$tmp/$target"
   [[ $target != manifests/* ]] || src="$tmp/${target##*/}"
